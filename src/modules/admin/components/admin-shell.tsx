@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import UserButton from "@/modules/auth/components/user-button";
 
 const adminNavigation: {
   label: string;
@@ -28,7 +29,11 @@ const adminNavigation: {
   },
 ];
 
-function AdminNavigationList({ activePathname }: { activePathname: string | null }) {
+function AdminNavigationList({
+  activePathname,
+}: {
+  activePathname: string | null;
+}) {
   return (
     <nav
       aria-label="Admin workspace"
@@ -77,14 +82,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             Admin workspace
           </span>
         </div>
-        <Link
-          href={routes.dashboard}
-          className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold transition-colors hover:text-step-lime focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-step-lime"
-        >
-          <span className="hidden sm:inline">Back to student view</span>
-          <span className="sm:hidden">Student view</span>
-          <ArrowUpRight aria-hidden="true" className="size-4" />
-        </Link>
+        <UserButton />
       </header>
 
       <div className="flex flex-1 flex-col md:flex-row">
