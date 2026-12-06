@@ -35,10 +35,20 @@ export const proxy = auth((request) => {
     dynamicPublicRoutes.some((route) => matchesRoute(pathname, route));
 
   if (isAuthRoute) {
+    if (pathname === routes.authError) return;
+
     if (isLoggedIn) {
       return NextResponse.redirect(new URL(defaultLoginRedirect, nextUrl));
     }
     return;
+  }
+
+  if (
+    matchesRoute(pathname, routes.admin) &&
+    isLoggedIn &&
+    request.auth?.user?.role !== "admin"
+  ) {
+    return NextResponse.redirect(new URL(routes.dashboard, nextUrl));
   }
 
   if (!isLoggedIn && !isPublicRoute) {

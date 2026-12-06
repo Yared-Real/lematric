@@ -1,5 +1,16 @@
+import type { Metadata } from "next";
+import Logo from "@/components/custom/logo";
+import { Button } from "@/components/ui/button";
+import { routes } from "@/lib/routes";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
-import { GoogleSignInButton } from "@/modules/marketing/components/google-sign-in-button";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Free Matric UEE Exam Preparation",
+  description:
+    "Prepare for the University Entrance Examination with free English and Aptitude practice, real past-paper questions, and step-by-step explanations.",
+};
 
 const Page = () => {
   return (
@@ -10,14 +21,7 @@ const Page = () => {
           className="overflow-hidden bg-exam-ink text-study-paper md:rounded-4xl"
         >
           <header className="flex items-center justify-between px-6 py-5 sm:px-8 md:px-10 md:py-7 lg:px-14">
-            <Image
-              src="/logo-full.png"
-              alt="Lematric"
-              width={234}
-              height={43}
-              priority
-              className="h-auto w-37.5 sm:w-43"
-            />
+            <Logo text />
             <p className="font-sans text-xs font-semibold uppercase tracking-[0.08em] text-step-lime sm:text-sm">
               Free UEE prep
             </p>
@@ -75,7 +79,11 @@ const Page = () => {
           </div>
 
           <div className="mt-6 lg:mt-0 lg:max-w-105 lg:justify-self-end">
-            <GoogleSignInButton />
+            <Button asChild size={"xl"} className="w-full">
+              <Link href={routes.signIn}>
+                Get Started for Free <ArrowRight className="size-5" />
+              </Link>
+            </Button>
             <p className="mt-4 text-sm font-semibold text-soft-moss sm:text-base">
               English and Aptitude (SAT) <span aria-hidden="true">·</span> Free
               to study

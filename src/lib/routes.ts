@@ -1,6 +1,8 @@
 export const routes = {
   home: "/",
   signIn: "/sign-in",
+  dashboard: "/dashboard",
+  admin: "/admin",
   authError: "/error",
 } as const;
 
@@ -9,7 +11,7 @@ export const apiRoutes = {
   trpc: "/api/trpc",
 } as const;
 
-export const defaultLoginRedirect = routes.home;
+export const defaultLoginRedirect = routes.dashboard;
 
 export const publicRoutes = [routes.home] as const;
 export const dynamicPublicRoutes: readonly string[] = [];

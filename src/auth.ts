@@ -67,7 +67,7 @@ export const {
     async session({ session, token }) {
       if (session.user && token.sub) {
         session.user.id = token.sub;
-        session.user.role = token.role ?? "student";
+        session.user.role = String(token.role) === "admin" ? "admin" : "student";
       }
 
       return session;

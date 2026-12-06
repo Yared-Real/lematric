@@ -12,8 +12,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { routes } from "@/lib/routes";
 import { useSession } from "@/modules/auth/hooks";
-import { Home, LogOut, User as UserIcon } from "lucide-react";
+import { Home, LayoutDashboard, LogOut } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import React from "react";
@@ -35,7 +36,7 @@ export const UserButton: React.FC<UserButtonProps> = ({ className }) => {
   if (!user) {
     return (
       <Button variant="outline" size="sm" asChild>
-        <Link href="/sign-in">Sign in</Link>
+        <Link href={routes.signIn}>Sign in</Link>
       </Button>
     );
   }
@@ -56,7 +57,7 @@ export const UserButton: React.FC<UserButtonProps> = ({ className }) => {
     "U";
 
   const handleSignOut = async () => {
-    await signOut({ callbackUrl: "/sign-in" });
+    await signOut({ redirectTo: routes.signIn });
   };
 
   return (
@@ -69,8 +70,12 @@ export const UserButton: React.FC<UserButtonProps> = ({ className }) => {
             className,
           )}
         >
-          <Avatar className="size-8 ">
-            <AvatarImage src={image} alt={name} />
+          <Avatar className="size-8">
+            <AvatarImage
+              src={image}
+              alt={name}
+              referrerPolicy="no-referrer"
+            />
             <AvatarFallback className="bg-primary shadow-inner text-white! font-medium text-sm">
               {initials}
             </AvatarFallback>
@@ -93,21 +98,20 @@ export const UserButton: React.FC<UserButtonProps> = ({ className }) => {
         <DropdownMenuSeparator />
 
         <DropdownMenuGroup>
+          <DropdownMenuItem asChild>
+            <Link href={routes.dashboard} className="flex items-center gap-2">
+              <LayoutDashboard />
+              <span>Dashboard</span>
+            </Link>
+          </DropdownMenuItem>
           {isAdmin ? (
             <DropdownMenuItem asChild>
-              <Link href="/admin" className="flex items-center gap-2">
+              <Link href={routes.admin} className="flex items-center gap-2">
                 <Home />
                 <span>Admin Portal</span>
               </Link>
             </DropdownMenuItem>
-          ) : (
-            <DropdownMenuItem asChild>
-              <Link href="/student" className="flex items-center gap-2">
-                <UserIcon />
-                <span>Student Profile</span>
-              </Link>
-            </DropdownMenuItem>
-          )}
+          ) : null}
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />

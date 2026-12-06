@@ -18,9 +18,12 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Lematric — From beginner to Matric-ready",
+  title: {
+    default: "From beginner to Matric-ready | Lematric",
+    template: "%s | Lematric",
+  },
   description:
-    "Focused, step-by-step preparation for the University Entrance Examination.",
+    "Free, focused Matric preparation with English and Aptitude practice, real UEE past-paper questions, and step-by-step explanations.",
   icons: [
     {
       url: "/logo.png",
