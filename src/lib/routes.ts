@@ -3,6 +3,9 @@ export const routes = {
   signIn: "/sign-in",
   dashboard: "/dashboard",
   admin: "/admin",
+  adminUsers: "/admin/users",
+  adminPrograms: "/admin/programs",
+  adminContentReview: "/admin/content-review",
   profile: "/profile",
   authError: "/error",
 } as const;

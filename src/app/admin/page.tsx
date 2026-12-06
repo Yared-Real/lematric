@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { UserButton } from "@/modules/auth/components/user-button";
+import { routes } from "@/lib/routes";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard",
@@ -8,9 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminPage() {
-  return (
-    <main className="flex min-h-screen justify-end p-6">
-      <UserButton />
-    </main>
-  );
+  redirect(routes.adminUsers);
 }
