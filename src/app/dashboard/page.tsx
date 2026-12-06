@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import { UserButton } from "@/modules/auth/components/user-button";
+import { StudentDashboard } from "@/modules/learning/components/student-dashboard";
 
 export const metadata: Metadata = {
-  title: "Student Dashboard",
+  title: "My programs",
   description:
-    "Continue your Matric preparation, track lesson progress, and pick up where you left off in your UEE programs.",
+    "Continue your Matric preparation, follow lesson progress, and join English and Aptitude programs.",
 };
 
 export default function DashboardPage() {
-  return (
-    <main className="flex min-h-screen justify-end p-6">
-      <UserButton />
-    </main>
-  );
+  return <StudentDashboard />;
 }

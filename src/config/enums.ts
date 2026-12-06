@@ -14,7 +14,7 @@ export const QUESTION_STATUS_VALUES = [
 ] as const;
 export type QuestionStatus = (typeof QUESTION_STATUS_VALUES)[number];
 
-export const ENROLLMENT_STATUS_VALUES = ["active", "completed"] as const;
+export const ENROLLMENT_STATUS_VALUES = ["active", "completed", "retaken"] as const;
 export type EnrollmentStatus = (typeof ENROLLMENT_STATUS_VALUES)[number];
 
 export const LESSON_PROGRESS_STATUS_VALUES = [
