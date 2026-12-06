@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 const adminNavigation: {
   label: string;
@@ -27,9 +28,44 @@ const adminNavigation: {
   },
 ];
 
-export function AdminShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+function AdminNavigationList({ activePathname }: { activePathname: string | null }) {
+  return (
+    <nav
+      aria-label="Admin workspace"
+      className="flex gap-2 overflow-x-auto md:flex-col"
+    >
+      {adminNavigation.map(({ href, icon: Icon, label }) => {
+        const isActive =
+          activePathname !== null &&
+          (activePathname === href || activePathname.startsWith(`${href}/`));
 
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "inline-flex min-h-12 shrink-0 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-soft-moss md:w-full",
+              isActive
+                ? "bg-soft-moss text-white"
+                : "text-exam-ink hover:bg-study-paper/80",
+            )}
+          >
+            <Icon aria-hidden="true" className="size-4" />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function AdminNavigation() {
+  const pathname = usePathname();
+  return <AdminNavigationList activePathname={pathname} />;
+}
+
+export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-study-paper text-exam-ink">
       <header className="flex min-h-[4.625rem] items-center justify-between gap-4 bg-exam-ink px-5 py-3 text-study-paper md:px-7">
@@ -56,32 +92,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-wide text-soft-moss">
             Workspace
           </p>
-          <nav
-            aria-label="Admin workspace"
-            className="flex gap-2 overflow-x-auto md:flex-col"
-          >
-            {adminNavigation.map(({ href, icon: Icon, label }) => {
-              const isActive =
-                pathname === href || pathname.startsWith(`${href}/`);
-
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "inline-flex min-h-12 shrink-0 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-soft-moss md:w-full",
-                    isActive
-                      ? "bg-soft-moss text-white"
-                      : "text-exam-ink hover:bg-study-paper/80",
-                  )}
-                >
-                  <Icon aria-hidden="true" className="size-4" />
-                  {label}
-                </Link>
-              );
-            })}
-          </nav>
+          <Suspense fallback={<AdminNavigationList activePathname={null} />}>
+            <AdminNavigation />
+          </Suspense>
         </aside>
 
         <main className="min-w-0 flex-1">{children}</main>

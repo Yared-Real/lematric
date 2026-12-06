@@ -9,7 +9,7 @@ import { useUsers } from "@/modules/users/hooks";
 import { Search, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { AdminUserSummary } from "../schema";
-import { UserDetailsSheet } from "./user-details-sheet";
+import { UserDetailsDialog } from "./user-details-dialog";
 import { UsersTable } from "./users-table";
 
 export function UsersPage() {
@@ -116,7 +116,7 @@ export function UsersPage() {
         manually.
       </p>
 
-      <UserDetailsSheet
+      <UserDetailsDialog
         user={selectedUser}
         open={selectedUser !== null}
         onOpenChange={(open) => {
