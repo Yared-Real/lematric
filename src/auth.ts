@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { routes } from "@/lib/routes";
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 
@@ -17,6 +18,10 @@ export const {
     }),
   ],
   session: { strategy: "jwt" },
+  pages: {
+    signIn: routes.signIn,
+    error: routes.authError,
+  },
   callbacks: {
     async signIn({ account, profile }) {
       if (account?.provider !== "google" || !profile?.email) return false;

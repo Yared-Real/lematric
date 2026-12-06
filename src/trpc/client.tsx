@@ -7,6 +7,7 @@ import { createTRPCReact } from "@trpc/react-query";
 import { useState } from "react";
 import superjson from "superjson";
 import type { AppRouter } from "@/config";
+import { apiRoutes } from "@/lib/routes";
 import { makeQueryClient } from "./query-client";
 
 export const trpc = createTRPCReact<AppRouter>();
@@ -32,7 +33,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
       links: [
         httpBatchLink({
           transformer: superjson,
-          url: `${getBaseUrl()}/api/trpc`,
+          url: `${getBaseUrl()}${apiRoutes.trpc}`,
         }),
       ],
     }),

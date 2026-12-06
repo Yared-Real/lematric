@@ -21,6 +21,13 @@ export const metadata: Metadata = {
   title: "Lematric — From beginner to Matric-ready",
   description:
     "Focused, step-by-step preparation for the University Entrance Examination.",
+  icons: [
+    {
+      url: "/logo.png",
+      href: "/logo.png",
+      rel: "icon",
+    },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
