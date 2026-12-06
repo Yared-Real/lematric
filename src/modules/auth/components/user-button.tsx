@@ -14,7 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import { routes } from "@/lib/routes";
 import { useSession } from "@/modules/auth/hooks";
-import { Home, LayoutDashboard, LogOut } from "lucide-react";
+import { Home, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import React from "react";
@@ -98,6 +98,12 @@ export const UserButton: React.FC<UserButtonProps> = ({ className }) => {
         <DropdownMenuSeparator />
 
         <DropdownMenuGroup>
+          <DropdownMenuItem asChild>
+            <Link href={routes.profile} className="flex items-center gap-2">
+              <UserRound />
+              <span>Account settings</span>
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href={routes.dashboard} className="flex items-center gap-2">
               <LayoutDashboard />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSession as useNextAuthSession } from "next-auth/react";
+import { trpc } from "@/trpc/client";
 
 export const useSession = () => {
   const { data, status, update } = useNextAuthSession();
@@ -32,5 +33,27 @@ export const useSession = () => {
     // role checks
     isAdmin: !!data?.user && data.user.role === "admin",
     isStudent: !!data?.user && data.user.role === "student",
+  };
+};
+
+export const useProfile = () => {
+  const utils = trpc.useUtils();
+  const { update } = useNextAuthSession();
+  const profileQuery = trpc.auth.profile.useQuery();
+  const updateProfileMutation = trpc.auth.updateProfile.useMutation({
+    onSuccess: async (profile) => {
+      utils.auth.profile.setData(undefined, profile);
+      await update();
+    },
+  });
+
+  return {
+    profile: profileQuery.data,
+    isLoading: profileQuery.isLoading,
+    isError: profileQuery.isError,
+    updateProfile: updateProfileMutation.mutateAsync,
+    isUpdating: updateProfileMutation.isPending,
+    updateError: updateProfileMutation.error,
+    resetUpdate: updateProfileMutation.reset,
   };
 };
