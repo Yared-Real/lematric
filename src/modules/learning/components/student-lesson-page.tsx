@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { StudentHeader } from "./student-header";
 
 type AnswerFeedback = {
@@ -69,13 +69,9 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
       : Math.max(questions.length - 1, 0);
   const questionIndex = Math.min(requestedIndex, lastAvailableIndex);
   const question = questions[questionIndex] ?? null;
-  const group = useMemo(
-    () =>
-      question?.groupId
-        ? (data?.groups.find((item) => item.id === question.groupId) ?? null)
-        : null,
-    [data?.groups, question?.groupId],
-  );
+  const group = question?.groupId
+    ? (data?.groups.find((item) => item.id === question.groupId) ?? null)
+    : null;
   const savedFeedback = question
     ? feedbackByQuestion[question.id]
       ? {

@@ -7,7 +7,7 @@ import { routes } from "@/lib/routes";
 import { ArrowLeft, LogOut } from "lucide-react";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 export function ProfilePage() {
   const { isAdmin } = useSession();
@@ -20,17 +20,14 @@ export function ProfilePage() {
     updateError,
     resetUpdate,
   } = useProfile();
-  const [name, setName] = useState("");
+  const [name, setName] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState(false);
-
-  useEffect(() => {
-    if (profile) setName(profile.name ?? "");
-  }, [profile]);
+  const displayName = name ?? profile?.name ?? "";
 
   const handleSave = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSaved(false);
-    void updateProfile({ name: name.trim() }).then(
+    void updateProfile({ name: displayName.trim() }).then(
       () => setIsSaved(true),
       () => setIsSaved(false),
     );
@@ -126,7 +123,7 @@ export function ProfilePage() {
                   name="name"
                   autoComplete="name"
                   maxLength={80}
-                  value={name}
+                  value={displayName}
                   onChange={(event) => {
                     setName(event.target.value);
                     setIsSaved(false);
@@ -143,7 +140,9 @@ export function ProfilePage() {
                 size="lg"
                 className="h-[4.25rem] w-full text-lg"
                 disabled={
-                  isUpdating || !name.trim() || name.trim() === (profile.name ?? "")
+                  isUpdating ||
+                  !displayName.trim() ||
+                  displayName.trim() === (profile.name ?? "")
                 }
               >
                 {isUpdating ? "Saving…" : "Save name"}

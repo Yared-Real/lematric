@@ -4,7 +4,6 @@ import Logo from "@/components/custom/logo";
 import { cn } from "@/lib/utils";
 import { routes } from "@/lib/routes";
 import {
-  ArrowUpRight,
   FileText,
   Folder,
   Users,
