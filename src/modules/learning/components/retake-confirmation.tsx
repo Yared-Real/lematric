@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { routes } from "@/lib/routes";
 import { useLearningMutations, useStudentProgram } from "@/modules/learning/hooks";
 import { ArrowLeft } from "lucide-react";
@@ -67,7 +67,8 @@ export function RetakeConfirmation({ programId }: { programId: string }) {
             {errorMessage ? <p role="alert" className="mt-3 text-sm font-semibold text-destructive">{errorMessage}</p> : null}
             <Button
               className="mt-4 h-12 w-full text-base"
-              disabled={!program || !program.enrollment || retakeProgram.isPending}
+              disabled={!program || !program.enrollment}
+              isPending={retakeProgram.isPending}
               onClick={startNewAttempt}
             >
               {retakeProgram.isPending ? "Starting…" : "Start new attempt"}

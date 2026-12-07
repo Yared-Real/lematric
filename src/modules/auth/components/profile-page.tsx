@@ -1,7 +1,7 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { useProfile, useSession } from "@/modules/auth/hooks";
 import { routes } from "@/lib/routes";
 import { ArrowLeft, LogOut } from "lucide-react";

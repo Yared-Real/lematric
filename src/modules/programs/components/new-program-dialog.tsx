@@ -3,7 +3,7 @@
 import DialogWrapper, {
   DialogFooterWrapper,
 } from "@/components/custom/dialog-wrapper";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -166,7 +166,7 @@ function NewProgramFormBody({
         <Button
           type="submit"
           className="font-semibold"
-          disabled={createProgram.isPending}
+          isPending={createProgram.isPending}
         >
           {createProgram.isPending ? "Creating…" : "Create program"}
         </Button>

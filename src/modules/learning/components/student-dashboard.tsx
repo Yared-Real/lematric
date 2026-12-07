@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { routes } from "@/lib/routes";
 import { useStudentPrograms } from "@/modules/learning/hooks";
 import { ArrowRight, BookOpen, CircleAlert } from "lucide-react";
@@ -33,10 +33,12 @@ export function StudentDashboard() {
       <StudentHeader />
       <main className="mx-auto w-full max-w-5xl px-5 pb-14 pt-6 sm:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wide text-soft-moss">
+          <p className="text-xs font-semibold uppercase tracking-wide text-soft-moss sr-only">
             Your study space
           </p>
-          <h1 className="mt-1 text-3xl leading-tight sm:text-4xl">My programs</h1>
+          <h1 className="mt-1 text-3xl leading-tight sm:text-4xl">
+            My programs
+          </h1>
           <p className="mt-2 max-w-lg text-base text-muted-text">
             Pick up where you left off or start a new program.
           </p>
@@ -52,11 +54,17 @@ export function StudentDashboard() {
             <div className="flex items-start gap-3">
               <CircleAlert className="mt-0.5 size-5 text-soft-moss" />
               <div>
-                <p className="font-semibold">Your programs could not be loaded.</p>
+                <p className="font-semibold">
+                  Your programs could not be loaded.
+                </p>
                 <p className="mt-1 text-sm text-muted-text">
                   Check your connection and try again.
                 </p>
-                <Button variant="outline" className="mt-4" onClick={() => refetch()}>
+                <Button
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => refetch()}
+                >
                   Try again
                 </Button>
               </div>
@@ -71,7 +79,9 @@ export function StudentDashboard() {
                   .filter((program) => program.enrollment)
                   .map((program) => {
                     const resumeModule = program.modules.find((module) =>
-                      module.lessons.some((lesson) => lesson.id === program.continueLesson?.id),
+                      module.lessons.some(
+                        (lesson) => lesson.id === program.continueLesson?.id,
+                      ),
                     );
                     const resumeLesson = resumeModule?.lessons.find(
                       (lesson) => lesson.id === program.continueLesson?.id,
@@ -96,9 +106,12 @@ export function StudentDashboard() {
                             </span>
                           ) : null}
                         </div>
-                        <h3 className="mt-3 text-xl sm:text-2xl">{program.title}</h3>
+                        <h3 className="mt-3 text-xl sm:text-2xl">
+                          {program.title}
+                        </h3>
                         <p className="mt-1 text-sm text-muted-text">
-                          {resumeModule?.year ?? program.modules[0]?.year ?? ""} UEE
+                          {resumeModule?.year ?? program.modules[0]?.year ?? ""}{" "}
+                          UEE
                           {resumeLesson ? ` · ${resumeLesson.topic}` : ""}
                         </p>
                         <div className="mt-3">
@@ -122,7 +135,8 @@ export function StudentDashboard() {
                 {!(programs ?? []).some((program) => program.enrollment) ? (
                   <div className="rounded-xl border border-dashed border-divider p-5 text-sm text-muted-text">
                     <BookOpen className="mb-2 size-5 text-soft-moss" />
-                    Your joined programs will appear here. Pick a program on the right to get started.
+                    Your joined programs will appear here. Pick a program on the
+                    right to get started.
                   </div>
                 ) : null}
               </div>
@@ -148,20 +162,37 @@ export function StudentDashboard() {
                       >
                         <div className="flex items-center justify-between gap-3">
                           <span className="rounded-md bg-quiet-mist px-2.5 py-1 text-xs font-semibold text-soft-moss">
-                            {program.modules.length} {program.modules.length === 1 ? "module" : "modules"}
+                            {program.modules.length}{" "}
+                            {program.modules.length === 1
+                              ? "module"
+                              : "modules"}
                           </span>
                           {program.isSample ? (
-                            <span className="text-xs font-semibold text-muted-text">Sample set</span>
+                            <span className="text-xs font-semibold text-muted-text">
+                              Sample set
+                            </span>
                           ) : null}
                         </div>
-                        <h3 className="mt-3 text-xl leading-tight">{program.title}</h3>
+                        <h3 className="mt-3 text-xl leading-tight">
+                          {program.title}
+                        </h3>
                         <p className="mt-2 text-sm text-muted-text">
                           {program.description || yearsText}
                         </p>
-                        <Button variant="outline" asChild className="mt-3 h-12 w-full text-base">
+                        <Button
+                          variant="outline"
+                          asChild
+                          className="mt-3 h-12 w-full text-base"
+                        >
                           <Link href={routes.studentProgram(program.id)}>
-                            View {program.title.includes("Aptitude") ? "Aptitude" : "program"}
-                            <ArrowRight aria-hidden="true" className="ml-1 size-4" />
+                            View{" "}
+                            {program.title.includes("Aptitude")
+                              ? "Aptitude"
+                              : "program"}
+                            <ArrowRight
+                              aria-hidden="true"
+                              className="ml-1 size-4"
+                            />
                           </Link>
                         </Button>
                       </article>

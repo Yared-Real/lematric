@@ -1,3 +1,9 @@
+import {
+  cloneElement,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { VariantProps } from "class-variance-authority";
 import { IconType } from "react-icons/lib";
 import { RiLoader5Fill } from "react-icons/ri";
@@ -23,6 +29,27 @@ const CustomButton = ({
     icon?: IconType | (() => React.ReactNode);
     primary?: boolean;
   }) => {
+  const leadingContent = isPending ? (
+    <RiLoader5Fill className="size-5 animate-spin" />
+  ) : Icon ? (
+    <Icon className="size-5" />
+  ) : null;
+  const buttonContent: ReactNode = asChild
+    ? leadingContent && isValidElement(children)
+      ? cloneElement(
+          children as ReactElement<{ children?: ReactNode }>,
+          {},
+          leadingContent,
+          (children as ReactElement<{ children?: ReactNode }>).props.children,
+        )
+      : children
+    : (
+        <>
+          {leadingContent}
+          {children}
+        </>
+      );
+
   return (
     <Button
       className={cn(
@@ -39,12 +66,7 @@ const CustomButton = ({
       disabled={isPending || disabled}
       {...props}
     >
-      {isPending ? (
-        <RiLoader5Fill className="size-5 animate-spin" />
-      ) : Icon ? (
-        <Icon className="size-5" />
-      ) : null}
-      {children}
+      {buttonContent}
     </Button>
   );
 };

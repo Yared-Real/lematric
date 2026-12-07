@@ -4,7 +4,7 @@ import DialogWrapper, {
   DialogFooterWrapper,
 } from "@/components/custom/dialog-wrapper";
 import Dropdown from "@/components/custom/dropdown";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { LessonType } from "@/config";
@@ -138,7 +138,7 @@ function LessonFormBody({
       </div>
 
       <DialogFooterWrapper closeLabel="Cancel" closeDisabled={isPending}>
-        <Button type="submit" disabled={isPending} className="font-semibold">
+        <Button type="submit" isPending={isPending} className="font-semibold">
           {isPending ? "Saving…" : isEditing ? "Save lesson" : "Add lesson"}
         </Button>
       </DialogFooterWrapper>

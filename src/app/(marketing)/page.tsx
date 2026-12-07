@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Logo from "@/components/custom/logo";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { routes } from "@/lib/routes";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";

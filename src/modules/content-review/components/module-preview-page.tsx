@@ -3,7 +3,7 @@
 import { RichContent } from "@/components/custom/rich-content";
 import { StatusBadge } from "@/components/custom/status-badge";
 import { VideoEmbed } from "@/components/custom/video-embed";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import {

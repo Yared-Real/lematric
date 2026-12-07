@@ -1,5 +1,5 @@
 import Logo from "@/components/custom/logo";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { UserButton } from "@/modules/auth/components/user-button";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -42,7 +42,6 @@ export function StudentHeader({
           </span>
         ) : (
           <div className="flex items-center gap-2 text-sm font-semibold text-soft-moss">
-            <span className="hidden sm:inline">Account</span>
             <UserButton />
           </div>
         )}

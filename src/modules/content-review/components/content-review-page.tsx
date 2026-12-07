@@ -2,7 +2,7 @@
 
 import Dropdown from "@/components/custom/dropdown";
 import { StatusBadge } from "@/components/custom/status-badge";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -388,7 +388,7 @@ export function ContentReviewPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={setModuleStatus.isPending}
+                  isPending={setModuleStatus.isPending}
                   onClick={() =>
                     setModuleStatus.mutate({
                       id: activeModule.id,
@@ -417,7 +417,8 @@ export function ContentReviewPage() {
                 <Button
                   type="button"
                   variant={canPublishModule ? "default" : "outline"}
-                  disabled={!canPublishModule || setModuleStatus.isPending}
+                  disabled={!canPublishModule}
+                  isPending={setModuleStatus.isPending}
                   onClick={() =>
                     setModuleStatus.mutate({
                       id: activeModule.id,

@@ -4,7 +4,7 @@ import Dropdown from "@/components/custom/dropdown";
 import { RichContent } from "@/components/custom/rich-content";
 import { StatusBadge } from "@/components/custom/status-badge";
 import { VideoEmbed } from "@/components/custom/video-embed";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -499,7 +499,7 @@ ${options
             <Button
               type="button"
               variant="outline"
-              disabled={clearReviewFlag.isPending}
+              isPending={clearReviewFlag.isPending}
               onClick={handleClearFlag}
               className="h-11 rounded-lg border-divider bg-study-paper px-4 text-sm font-semibold"
             >
@@ -509,7 +509,7 @@ ${options
 
           <Button
             type="submit"
-            disabled={isSaving}
+            isPending={isSaving}
             className="h-11 rounded-lg px-5 text-sm font-semibold"
           >
             {isSaving
@@ -678,7 +678,7 @@ ${options
                   <Button
                     type="button"
                     size="sm"
-                    disabled={createGroup.isPending}
+                    isPending={createGroup.isPending}
                     onClick={handleCreateGroup}
                     className="font-semibold"
                   >

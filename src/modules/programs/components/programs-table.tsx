@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { StatusBadge } from "@/components/custom/status-badge";
 import {
   Table,

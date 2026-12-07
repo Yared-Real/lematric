@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import {
   Dialog,
   DialogClose,

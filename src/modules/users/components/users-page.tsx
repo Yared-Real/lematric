@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { Input } from "@/components/ui/input";
 import Dropdown from "@/components/custom/dropdown";
 import type { UserRoleFilter } from "@/modules/users/schema";

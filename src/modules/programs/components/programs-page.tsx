@@ -1,7 +1,7 @@
 "use client";
 
 import Dropdown from "@/components/custom/dropdown";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { routes } from "@/lib/routes";
 import { Folder, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -111,7 +111,7 @@ export function ProgramsPage() {
               <Button
                 type="button"
                 variant="outline"
-                disabled={seedSample.isPending}
+                isPending={seedSample.isPending}
                 onClick={() => seedSample.mutate()}
               >
                 {seedSample.isPending

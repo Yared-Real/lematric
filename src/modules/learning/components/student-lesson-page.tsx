@@ -2,7 +2,7 @@
 
 import { RichContent } from "@/components/custom/rich-content";
 import { VideoEmbed } from "@/components/custom/video-embed";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { routes } from "@/lib/routes";
 import { useLearningMutations, useStudentLesson } from "@/modules/learning/hooks";
 import {
@@ -285,7 +285,8 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
             </Button>
             <Button
               className="h-12 flex-1 text-base"
-              disabled={!feedback || submitAnswer.isPending}
+              disabled={!feedback}
+              isPending={submitAnswer.isPending}
               onClick={() => {
                 if (isFinalQuestion) router.push(routes.studentProgram(data.program.id));
                 else navigateToQuestion(questionIndex + 1);

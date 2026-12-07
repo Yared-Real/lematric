@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { routes } from "@/lib/routes";
 import type { AppRouter } from "@/config";
 import { useLearningMutations, useStudentProgram } from "@/modules/learning/hooks";
@@ -137,7 +137,7 @@ export function StudentProgramPage({ programId }: { programId: string }) {
             <p className="mt-2 text-xs text-muted-text">This sample set is available in development and staging.</p>
           ) : null}
           {actionError ? <p role="alert" className="mt-3 text-sm font-semibold text-destructive">{actionError}</p> : null}
-          <Button className="mt-5 h-12 w-full text-base" onClick={handleJoin} disabled={joinProgram.isPending}>
+          <Button className="mt-5 h-12 w-full text-base" onClick={handleJoin} isPending={joinProgram.isPending}>
             {joinProgram.isPending ? "Joining…" : `Join ${program.title.includes("English") ? "English" : program.title.includes("Aptitude") ? "Aptitude" : "program"} program`}
           </Button>
         </main>

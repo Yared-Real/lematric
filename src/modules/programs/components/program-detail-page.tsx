@@ -2,7 +2,7 @@
 
 import Dropdown from "@/components/custom/dropdown";
 import { StatusBadge } from "@/components/custom/status-badge";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/custom/custom-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -116,7 +116,8 @@ function ProgramMetadataForm({ program }: ProgramMetadataFormProps) {
         </div>
         <Button
           type="submit"
-          disabled={!isDirty || updateProgram.isPending}
+          disabled={!isDirty}
+          isPending={updateProgram.isPending}
           className="h-11 px-5 font-semibold"
         >
           {updateProgram.isPending ? "Saving…" : "Save program"}
@@ -480,7 +481,8 @@ export function ProgramDetailPage({ programId }: ProgramDetailPageProps) {
                       <Button
                         type="button"
                         size="sm"
-                        disabled={!canPublish || setModuleStatus.isPending}
+                        disabled={!canPublish}
+                        isPending={setModuleStatus.isPending}
                         onClick={() =>
                           setModuleStatus.mutate({
                             id: mod.id,
@@ -504,7 +506,7 @@ export function ProgramDetailPage({ programId }: ProgramDetailPageProps) {
                         type="button"
                         variant="outline"
                         size="sm"
-                        disabled={setModuleStatus.isPending}
+                        isPending={setModuleStatus.isPending}
                         onClick={() =>
                           setModuleStatus.mutate({
                             id: mod.id,
