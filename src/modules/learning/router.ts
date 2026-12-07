@@ -216,13 +216,14 @@ async function getStudentProgram(programId: string, userId: string) {
 
 async function requireCurrentEnrollment(programId: string, userId: string) {
   const program = await getStudentProgram(programId, userId);
-  if (!program.enrollment || program.enrollment.status === "retaken") {
+  const enrollment = program.enrollment;
+  if (!enrollment || enrollment.status === "retaken") {
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "Join this program before opening its lessons.",
     });
   }
-  return program;
+  return { ...program, enrollment };
 }
 
 export const learningRouter = createTRPCRouter({
@@ -275,21 +276,33 @@ export const learningRouter = createTRPCRouter({
         });
       }
 
-      await db
-        .update(enrollments)
-        .set({ status: "retaken" })
-        .where(eq(enrollments.id, program.enrollment.id));
+      try {
+        await db
+          .update(enrollments)
+          .set({ status: "retaken" })
+          .where(eq(enrollments.id, program.enrollment.id));
 
-      const [created] = await db
-        .insert(enrollments)
-        .values({
-          userId: ctx.session.user.id,
+        const [created] = await db
+          .insert(enrollments)
+          .values({
+            userId: ctx.session.user.id,
+            programId: input.id,
+            attempt: program.enrollment.attempt + 1,
+            status: "active",
+          })
+          .returning({ id: enrollments.id, attempt: enrollments.attempt });
+        return created;
+      } catch (error) {
+        console.error("Failed to start a new program attempt.", {
           programId: input.id,
-          attempt: program.enrollment.attempt + 1,
-          status: "active",
-        })
-        .returning({ id: enrollments.id, attempt: enrollments.attempt });
-      return created;
+          userId: ctx.session.user.id,
+          error,
+        });
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Could not start a new attempt. Please try again.",
+        });
+      }
     }),
 
   getLesson: protectedProcedure
@@ -326,7 +339,7 @@ export const learningRouter = createTRPCRouter({
         });
       }
 
-      if (lessonView.status === "not_started" && program.enrollment?.status === "active") {
+      if (lessonView.status === "not_started" && program.enrollment.status === "active") {
         await db
           .insert(lessonProgress)
           .values({ enrollmentId: program.enrollment.id, lessonId: lesson.id })
@@ -359,7 +372,7 @@ export const learningRouter = createTRPCRouter({
       const answerRows = await db
         .select()
         .from(answers)
-        .where(eq(answers.enrollmentId, program.enrollment!.id));
+        .where(eq(answers.enrollmentId, program.enrollment.id));
       const answerByQuestion = new Map(
         answerRows.map((answer) => [answer.questionId, answer]),
       );
@@ -427,7 +440,7 @@ export const learningRouter = createTRPCRouter({
         module.programId,
         ctx.session.user.id,
       );
-      if (program.enrollment?.status !== "active") {
+      if (program.enrollment.status !== "active") {
         throw new TRPCError({ code: "BAD_REQUEST", message: "This attempt is complete." });
       }
 

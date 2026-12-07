@@ -12,6 +12,7 @@ import { ArrowRight, Check, ChevronRight, LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { StudentHeader } from "./student-header";
+import Logo from "@/components/custom/logo";
 
 type StudentProgram = inferRouterOutputs<AppRouter>["learning"]["getProgram"];
 
@@ -101,6 +102,7 @@ export function StudentProgramPage({ programId }: { programId: string }) {
     : null;
 
   async function handleJoin() {
+    if (!program) return;
     setActionError("");
     try {
       await joinProgram.mutateAsync({ id: program.id });
@@ -281,7 +283,7 @@ export function StudentProgramPage({ programId }: { programId: string }) {
                       {module.completedLessonCount} of {module.lessonCount}{" "}
                       lessons complete
                     </p>
-                    <div className="mt-1 divide-y divide-divider/80">
+                    <div className="mt-1">
                       {module.lessons.map((lesson) => {
                         const done = lesson.status === "completed";
                         const href = routes.studentLesson(lesson.id);
@@ -357,9 +359,7 @@ function CompletedProgram({ program }: { program: StudentProgram }) {
       <StudentHeader backHref="/dashboard" backLabel="My programs" />
       <main className="mx-auto max-w-2xl px-5 pb-12 pt-6 sm:px-8">
         <section className="rounded-xl bg-exam-ink p-5 text-study-paper sm:p-6">
-          <div className="text-4xl font-bold text-step-lime" aria-hidden="true">
-            L.
-          </div>
+          <Logo colored />
           <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-step-lime">
             All {program.modules.length} modules complete
           </p>

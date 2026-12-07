@@ -4,11 +4,12 @@ import Image from "next/image";
 type Props = {
   className?: string;
   black?: boolean;
+  colored?: boolean;
   text?: boolean;
   size?: "sm" | "md" | "lg";
 };
 
-const Logo = ({ className, size = "md", black, text }: Props) => {
+const Logo = ({ className, size = "md", colored, black, text }: Props) => {
   return (
     <Image
       src={
@@ -18,7 +19,9 @@ const Logo = ({ className, size = "md", black, text }: Props) => {
             : "/logo-full.png"
           : black
             ? "/logo-mark.png"
-            : "/logo.png"
+            : colored
+              ? "/logo-mark-colored.png"
+              : "/logo.png"
       }
       alt="lematric-logo"
       width={200}
@@ -30,7 +33,11 @@ const Logo = ({ className, size = "md", black, text }: Props) => {
             : size == "lg"
               ? "w-40"
               : "w-24"
-          : "w-10",
+          : size == "md"
+            ? "w-10"
+            : size == "lg"
+              ? "w-12"
+              : "w-8",
         className,
       )}
       priority

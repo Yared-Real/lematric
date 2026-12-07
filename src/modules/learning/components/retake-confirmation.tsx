@@ -20,8 +20,8 @@ export function RetakeConfirmation({ programId }: { programId: string }) {
     try {
       await retakeProgram.mutateAsync({ id: program.id });
       router.push(routes.studentProgram(program.id));
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Could not start a new attempt.");
+    } catch {
+      setErrorMessage("Could not start a new attempt. Please try again.");
     }
   }
 

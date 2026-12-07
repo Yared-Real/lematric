@@ -1,1 +1,1 @@
-ALTER TYPE "public"."enrollment_status" ADD VALUE 'retaken';
+ALTER TYPE "public"."enrollment_status" ADD VALUE IF NOT EXISTS 'retaken';
