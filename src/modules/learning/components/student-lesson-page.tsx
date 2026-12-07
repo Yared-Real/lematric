@@ -4,7 +4,10 @@ import { RichContent } from "@/components/custom/rich-content";
 import { VideoEmbed } from "@/components/custom/video-embed";
 import Button from "@/components/custom/custom-button";
 import { routes } from "@/lib/routes";
-import { useLearningMutations, useStudentLesson } from "@/modules/learning/hooks";
+import {
+  useLearningMutations,
+  useStudentLesson,
+} from "@/modules/learning/hooks";
 import {
   ArrowLeft,
   Check,
@@ -26,7 +29,10 @@ type AnswerFeedback = {
 };
 
 function stripAnswerHeading(content: string) {
-  return content.replace(/^\s*(?:\*\*Answer:\*\*|Answer:)\s*[^\r\n]*(?:\r?\n){0,2}/i, "");
+  return content.replace(
+    /^\s*(?:\*\*Answer:\*\*|Answer:)\s*[^\r\n]*(?:\r?\n){0,2}/i,
+    "",
+  );
 }
 
 export function StudentLessonPage({ lessonId }: { lessonId: string }) {
@@ -35,8 +41,12 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [passageOpen, setPassageOpen] = useState(true);
-  const [feedbackByQuestion, setFeedbackByQuestion] = useState<Record<string, AnswerFeedback>>({});
-  const [pendingOptionId, setPendingOptionId] = useState<string | null>(null);
+  const [feedbackByQuestion, setFeedbackByQuestion] = useState<
+    Record<string, AnswerFeedback>
+  >({});
+  const [selectedOptionByQuestion, setSelectedOptionByQuestion] = useState<
+    Record<string, string>
+  >({});
   const [answerError, setAnswerError] = useState("");
 
   const questions = data?.questions ?? [];
@@ -44,15 +54,26 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
   const resumeIndex = data?.resumeQuestionId
     ? questions.findIndex((question) => question.id === data.resumeQuestionId)
     : -1;
-  const firstUnansweredIndex = questions.findIndex((question) => !question.savedAnswer);
-  const defaultIndex = resumeIndex >= 0 ? resumeIndex : Math.max(0, firstUnansweredIndex);
-  const questionIndex =
+  const firstUnansweredIndex = questions.findIndex(
+    (item) => !item.savedAnswer && !feedbackByQuestion[item.id],
+  );
+  const defaultIndex =
+    resumeIndex >= 0 ? resumeIndex : Math.max(0, firstUnansweredIndex);
+  const requestedIndex =
     Number.isFinite(requestedQuestion) && requestedQuestion > 0
       ? Math.min(requestedQuestion - 1, Math.max(questions.length - 1, 0))
       : defaultIndex;
+  const lastAvailableIndex =
+    firstUnansweredIndex >= 0
+      ? firstUnansweredIndex
+      : Math.max(questions.length - 1, 0);
+  const questionIndex = Math.min(requestedIndex, lastAvailableIndex);
   const question = questions[questionIndex] ?? null;
   const group = useMemo(
-    () => (question?.groupId ? data?.groups.find((item) => item.id === question.groupId) ?? null : null),
+    () =>
+      question?.groupId
+        ? (data?.groups.find((item) => item.id === question.groupId) ?? null)
+        : null,
     [data?.groups, question?.groupId],
   );
   const savedFeedback = question
@@ -70,11 +91,12 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
           }
         : null
     : null;
-  const feedback =
-    pendingOptionId && savedFeedback?.selectedOptionId !== pendingOptionId
-      ? null
-      : savedFeedback;
-  const selectedOptionId = pendingOptionId ?? feedback?.selectedOptionId ?? null;
+  const feedback = savedFeedback;
+  const selectedOptionId = question
+    ? (feedback?.selectedOptionId ??
+      selectedOptionByQuestion[question.id] ??
+      null)
+    : null;
   const isFinalQuestion = questionIndex >= questions.length - 1;
   const progressPercent = questions.length
     ? Math.round(((questionIndex + 1) / questions.length) * 100)
@@ -82,33 +104,55 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
 
   function navigateToQuestion(nextIndex: number) {
     setPassageOpen(true);
-    setPendingOptionId(null);
     setAnswerError("");
     router.push(`${routes.studentLesson(lessonId)}?q=${nextIndex + 1}`);
   }
 
-  async function chooseAnswer(optionId: string) {
-    if (!question || submitAnswer.isPending || data?.enrollment.status !== "active") return;
+  function chooseAnswer(optionId: string) {
+    if (
+      !question ||
+      feedback ||
+      submitAnswer.isPending ||
+      data?.enrollment.status !== "active"
+    )
+      return;
     setAnswerError("");
-    setPendingOptionId(optionId);
+    setSelectedOptionByQuestion((current) => ({
+      ...current,
+      [question.id]: optionId,
+    }));
+  }
+
+  async function checkAnswer() {
+    if (
+      !question ||
+      !selectedOptionId ||
+      feedback ||
+      submitAnswer.isPending ||
+      data?.enrollment.status !== "active"
+    )
+      return;
+    setAnswerError("");
     try {
       const result = await submitAnswer.mutateAsync({
         lessonId,
         questionId: question.id,
-        selectedOptionId: optionId,
+        selectedOptionId,
       });
       setFeedbackByQuestion((current) => ({
         ...current,
         [question.id]: {
-          selectedOptionId: optionId,
+          selectedOptionId,
           isCorrect: result.isCorrect,
           correctOptionId: result.correctOptionId,
         },
       }));
-      setPendingOptionId(null);
     } catch (error) {
-      setPendingOptionId(null);
-      setAnswerError(error instanceof Error ? error.message : "Your answer could not be saved.");
+      setAnswerError(
+        error instanceof Error
+          ? error.message
+          : "Your answer could not be saved.",
+      );
     }
   }
 
@@ -131,9 +175,13 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
         <main className="mx-auto max-w-2xl px-5 py-12 text-center">
           <CircleAlert className="mx-auto size-8 text-soft-moss" />
           <h1 className="mt-3 text-2xl">This lesson could not be opened.</h1>
-          <p className="mt-2 text-muted-text">Join the program first, or finish the previous module to unlock it.</p>
+          <p className="mt-2 text-muted-text">
+            Join the program first, or finish the previous module to unlock it.
+          </p>
           <div className="mt-5 flex justify-center gap-2">
-            <Button variant="outline" asChild><Link href="/dashboard">My programs</Link></Button>
+            <Button variant="outline" asChild>
+              <Link href="/dashboard">My programs</Link>
+            </Button>
             <Button onClick={() => refetch()}>Try again</Button>
           </div>
         </main>
@@ -161,18 +209,37 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
         {questions.length === 0 ? (
           <section className="rounded-xl border border-divider bg-quiet-mist p-6 text-center">
             <h1 className="text-xl">No questions are ready yet.</h1>
-            <p className="mt-2 text-sm text-muted-text">Return to the program and choose another lesson.</p>
-            <Button asChild className="mt-4"><Link href={routes.studentProgram(data.program.id)}>Back to program</Link></Button>
+            <p className="mt-2 text-sm text-muted-text">
+              Return to the program and choose another lesson.
+            </p>
+            <Button asChild className="mt-4">
+              <Link href={routes.studentProgram(data.program.id)}>
+                Back to program
+              </Link>
+            </Button>
           </section>
         ) : question ? (
           <>
             <div className="mb-4 space-y-2">
               <div className="flex items-center justify-between gap-3 text-sm font-semibold">
-                <span>Question {questionIndex + 1} of {questions.length}</span>
-                <span className="text-xs text-soft-moss">{progressPercent}% through</span>
+                <span>
+                  Question {questionIndex + 1} of {questions.length}
+                </span>
+                <span className="text-xs text-soft-moss">
+                  {progressPercent}% through
+                </span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-divider" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
-                <div className="h-full rounded-full bg-soft-moss transition-[width]" style={{ width: `${progressPercent}%` }} />
+              <div
+                className="h-1.5 w-full overflow-hidden rounded-full bg-divider"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progressPercent}
+              >
+                <div
+                  className="h-full rounded-full bg-soft-moss transition-[width]"
+                  style={{ width: `${progressPercent}%` }}
+                />
               </div>
             </div>
 
@@ -187,7 +254,11 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
                   <span className="font-semibold">Passage</span>
                   <span className="flex items-center gap-2 text-sm font-semibold text-soft-moss">
                     {passageOpen ? "Collapse" : "Open"}
-                    {passageOpen ? <ChevronUp aria-hidden="true" className="size-4" /> : <ChevronDown aria-hidden="true" className="size-4" />}
+                    {passageOpen ? (
+                      <ChevronUp aria-hidden="true" className="size-4" />
+                    ) : (
+                      <ChevronDown aria-hidden="true" className="size-4" />
+                    )}
                   </span>
                 </button>
                 {passageOpen ? (
@@ -199,7 +270,8 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
             ) : null}
 
             <div className="inline-flex rounded-md bg-quiet-mist px-2.5 py-1 text-xs font-semibold text-soft-moss">
-              Source · {question.sourceLabel}{question.sourceNumber > 0 ? ` · ${question.sourceNumber}` : ""}
+              Source · {question.sourceLabel}
+              {question.sourceNumber > 0 ? ` · ${question.sourceNumber}` : ""}
             </div>
             <RichContent
               content={question.bodyMd}
@@ -210,12 +282,19 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
               {question.options.map((option, index) => {
                 const isSelected = selectedOptionId === option.id;
                 const isCorrectOption = feedback?.correctOptionId === option.id;
-                const selectedWrong = Boolean(feedback && isSelected && !feedback.isCorrect);
+                const selectedWrong = Boolean(
+                  feedback && isSelected && !feedback.isCorrect,
+                );
+                const selectedBeforeCheck = isSelected && !feedback;
                 return (
                   <button
                     key={option.id}
                     type="button"
-                    disabled={submitAnswer.isPending || isAttemptComplete}
+                    disabled={
+                      submitAnswer.isPending ||
+                      isAttemptComplete ||
+                      Boolean(feedback)
+                    }
                     onClick={() => chooseAnswer(option.id)}
                     aria-pressed={isSelected}
                     className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors disabled:cursor-default ${
@@ -223,48 +302,95 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
                         ? "border-soft-moss bg-quiet-mist/30"
                         : selectedWrong
                           ? "border-destructive bg-destructive/5"
-                          : "border-divider bg-study-paper hover:border-soft-moss"
+                          : selectedBeforeCheck
+                            ? "border-exam-ink bg-quiet-mist"
+                            : "border-divider bg-study-paper hover:border-soft-moss"
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
-                      <span className={`flex size-6 shrink-0 items-center justify-center rounded text-xs font-bold ${isCorrectOption ? "bg-soft-moss text-study-paper" : "bg-quiet-mist text-exam-ink"}`}>
+                      <span
+                        className={`flex size-6 shrink-0 items-center justify-center rounded text-xs font-bold ${isCorrectOption ? "bg-soft-moss text-study-paper" : selectedBeforeCheck ? "bg-exam-ink text-study-paper" : "bg-quiet-mist text-exam-ink"}`}
+                      >
                         {optionLetter(index)}
                       </span>
                       <RichContent content={option.text_md} variant="choice" />
                     </span>
-                    {isCorrectOption ? <Check aria-hidden="true" className="size-4 shrink-0 text-soft-moss" /> : selectedWrong ? <X aria-hidden="true" className="size-4 shrink-0 text-destructive" /> : null}
+                    {isCorrectOption ? (
+                      <Check
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-soft-moss"
+                      />
+                    ) : selectedWrong ? (
+                      <X
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-destructive"
+                      />
+                    ) : null}
                   </button>
                 );
               })}
             </div>
 
-            {answerError ? <p role="alert" className="mt-3 text-sm font-semibold text-destructive">{answerError}</p> : null}
+            {answerError ? (
+              <p
+                role="alert"
+                className="mt-3 text-sm font-semibold text-destructive"
+              >
+                {answerError}
+              </p>
+            ) : null}
 
             {feedback ? (
-              <section className="mt-4 space-y-2.5 rounded-xl bg-quiet-mist p-4 sm:p-5" aria-live="polite">
+              <section
+                className="mt-4 space-y-2.5 rounded-xl bg-quiet-mist p-4 sm:p-5"
+                aria-live="polite"
+              >
                 <div className="flex items-center gap-2 text-sm font-semibold text-soft-moss">
-                  {feedback.isCorrect ? <Check aria-hidden="true" className="size-4" /> : <X aria-hidden="true" className="size-4 text-destructive" />}
-                  <span className={feedback.isCorrect ? "text-soft-moss" : "text-destructive"}>{feedback.isCorrect ? "Correct" : "Not quite"}</span>
+                  {feedback.isCorrect ? (
+                    <Check aria-hidden="true" className="size-4" />
+                  ) : (
+                    <X aria-hidden="true" className="size-4 text-destructive" />
+                  )}
+                  <span
+                    className={
+                      feedback.isCorrect ? "text-soft-moss" : "text-destructive"
+                    }
+                  >
+                    {feedback.isCorrect ? "Correct" : "Not quite"}
+                  </span>
                 </div>
                 {correctOption ? (
                   <div className="flex flex-wrap items-baseline gap-1 text-lg font-bold">
-                    <span>Answer: {optionLetter(question.options.findIndex((option) => option.id === feedback.correctOptionId))}.</span>
-                    <RichContent content={correctOption.text_md} variant="choice" />
+                    <span>
+                      Answer:{" "}
+                      {optionLetter(
+                        question.options.findIndex(
+                          (option) => option.id === feedback.correctOptionId,
+                        ),
+                      )}
+                      .
+                    </span>
+                    <RichContent
+                      content={correctOption.text_md}
+                      variant="choice"
+                    />
                   </div>
                 ) : null}
                 {explanationBody ? (
-                  <RichContent content={explanationBody} className="space-y-2.5" />
+                  <RichContent
+                    content={explanationBody}
+                    className="space-y-2.5"
+                  />
                 ) : (
-                  <p className="text-sm italic text-muted-text">An explanation has not been added yet.</p>
+                  <p className="text-sm italic text-muted-text">
+                    An explanation has not been added yet.
+                  </p>
                 )}
-                {question.videoUrl ? <VideoEmbed url={question.videoUrl} className="pt-1" /> : null}
+                {question.videoUrl ? (
+                  <VideoEmbed url={question.videoUrl} className="pt-1" />
+                ) : null}
               </section>
-            ) : (
-              <aside className="mt-4 rounded-xl bg-quiet-mist p-4">
-                <p className="font-semibold">Choose one answer.</p>
-                <p className="mt-1.5 text-muted-text">Your answer saves automatically. You’ll see the explanation before you move on.</p>
-              </aside>
-            )}
+            ) : null}
           </>
         ) : null}
       </main>
@@ -272,9 +398,6 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
       {question ? (
         <footer className="sticky bottom-0 mt-auto border-t border-divider bg-study-paper/95 px-5 py-3 backdrop-blur-sm sm:px-8">
           <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center gap-2">
-            <p className="w-full text-xs font-semibold text-soft-moss" aria-live="polite">
-              {feedback ? "Progress saved" : submitAnswer.isPending ? "Saving answer…" : " "}
-            </p>
             <Button
               variant="outline"
               className="h-12 min-w-[84px]"
@@ -283,20 +406,39 @@ export function StudentLessonPage({ lessonId }: { lessonId: string }) {
             >
               <ArrowLeft aria-hidden="true" className="size-4" /> Previous
             </Button>
-            <Button
-              className="h-12 flex-1 text-base"
-              disabled={!feedback}
-              isPending={submitAnswer.isPending}
-              onClick={() => {
-                if (isFinalQuestion) router.push(routes.studentProgram(data.program.id));
-                else navigateToQuestion(questionIndex + 1);
-              }}
-            >
-              {isFinalQuestion
-                ? data.lesson.type === "quiz" ? "Finish quiz" : "Finish lesson"
-                : "Next question"}
-              {!isFinalQuestion ? <ChevronRight aria-hidden="true" className="size-4" /> : null}
-            </Button>
+            {feedback ? (
+              <Button
+                className="h-12 flex-1 text-base"
+                disabled={submitAnswer.isPending}
+                onClick={() => {
+                  if (isFinalQuestion)
+                    router.push(routes.studentProgram(data.program.id));
+                  else navigateToQuestion(questionIndex + 1);
+                }}
+              >
+                {isFinalQuestion
+                  ? data.lesson.type === "quiz"
+                    ? "Finish quiz"
+                    : "Finish lesson"
+                  : "Next question"}
+                {!isFinalQuestion ? (
+                  <ChevronRight aria-hidden="true" className="size-4" />
+                ) : null}
+              </Button>
+            ) : (
+              <Button
+                className="h-12 flex-1 text-base"
+                disabled={
+                  !selectedOptionId ||
+                  submitAnswer.isPending ||
+                  isAttemptComplete
+                }
+                isPending={submitAnswer.isPending}
+                onClick={checkAnswer}
+              >
+                Check answer
+              </Button>
+            )}
           </div>
         </footer>
       ) : null}

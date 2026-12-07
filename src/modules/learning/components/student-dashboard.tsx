@@ -87,9 +87,7 @@ export function StudentDashboard() {
                       (lesson) => lesson.id === program.continueLesson?.id,
                     );
                     const complete = program.isComplete;
-                    const href = program.continueLesson
-                      ? routes.studentLesson(program.continueLesson.id)
-                      : routes.studentProgram(program.id);
+                    const href = routes.studentProgram(program.id);
 
                     return (
                       <article
@@ -124,9 +122,7 @@ export function StudentDashboard() {
                           <Link href={href}>
                             {complete
                               ? "View completed program"
-                              : resumeLesson
-                                ? `Continue ${resumeLesson.topic.toLowerCase()}`
-                                : "Continue program"}
+                              : "Continue program"}
                           </Link>
                         </Button>
                       </article>
